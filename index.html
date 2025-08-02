@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Folow - Keep Your Meetings on Track</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #0a0a0a;
+        color: #ffffff;
+        overflow-x: hidden;
+      }
+
+      /* Animated Background */
+      .animated-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(45deg, #0a0a0a, #1a1a2e, #16213e, #0f3460);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        z-index: -1;
+      }
+
+      @keyframes gradientShift {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      /* Floating Particles */
+      .particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none;
+      }
+
+      .particle {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: #00d4ff;
+        border-radius: 50%;
+        animation: float 6s infinite linear;
+      }
+
+      @keyframes float {
+        0% {
+          transform: translateY(100vh) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-100px) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      /* Hero Section */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        background: rgba(0, 0, 0, 0.3);
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+        z-index: -1;
+      }
+
+      .hero h1 {
+        font-size: 4rem;
+        font-weight: 800;
+        background: linear-gradient(45deg, #00d4ff, #0099cc, #00ff88);
+        background-size: 200% 200%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: textGlow 3s ease-in-out infinite;
+        text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+      }
+
+      @keyframes textGlow {
+        0%,
+        100% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+      }
+
+      .hero .lead {
+        font-size: 1.5rem;
+        color: #b0b0b0;
+        margin: 2rem 0;
+        text-shadow: 0 0 10px rgba(176, 176, 176, 0.3);
+      }
+
+      /* Futuristic Buttons */
+      .btn-futuristic {
+        position: relative;
+        background: linear-gradient(45deg, #00d4ff, #0099cc);
+        border: none;
+        color: white;
+        padding: 15px 30px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-radius: 50px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+      }
+
+      .btn-futuristic::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+      }
+
+      .btn-futuristic:hover::before {
+        left: 100%;
+      }
+
+      .btn-futuristic:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 212, 255, 0.5);
+      }
+
+      .btn-outline-futuristic {
+        background: transparent;
+        border: 2px solid #00d4ff;
+        color: #00d4ff;
+        padding: 15px 30px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+      }
+
+      .btn-outline-futuristic:hover {
+        background: #00d4ff;
+        color: #0a0a0a;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+      }
+
+      /* Features Section */
+      .features {
+        padding: 100px 0;
+        background: rgba(0, 0, 0, 0.5);
+      }
+
+      .feature-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        border-radius: 20px;
+        padding: 40px 30px;
+        text-align: center;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .feature-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #00d4ff, #00ff88);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+      }
+
+      .feature-card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2);
+        border-color: rgba(0, 212, 255, 0.5);
+      }
+
+      .feature-icon {
+        font-size: 4rem;
+        background: linear-gradient(45deg, #00d4ff, #00ff88);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 20px;
+        display: block;
+      }
+
+      .feature-card h5 {
+        color: #00d4ff;
+        font-weight: 700;
+        margin-bottom: 15px;
+        font-size: 1.3rem;
+      }
+
+      .feature-card p {
+        color: #b0b0b0;
+        line-height: 1.6;
+      }
+
+      /* Footer */
+      footer {
+        background: linear-gradient(45deg, #0a0a0a, #1a1a2e);
+        padding: 50px 0 20px 0;
+        border-top: 1px solid rgba(0, 212, 255, 0.2);
+      }
+
+      footer p {
+        color: #b0b0b0;
+        margin-bottom: 10px;
+      }
+
+      footer a {
+        color: #00d4ff;
+        text-decoration: none;
+        transition: color 0.3s ease;
+      }
+
+      footer a:hover {
+        color: #00ff88;
+      }
+
+      .developer-credit {
+        background: linear-gradient(45deg, #00d4ff, #00ff88);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 700;
+        font-size: 1.1rem;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .hero h1 {
+          font-size: 2.5rem;
+        }
+
+        .hero .lead {
+          font-size: 1.2rem;
+        }
+
+        .feature-card {
+          margin-bottom: 30px;
+        }
+      }
+
+      /* Scroll Animations */
+      .fade-in {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.6s ease;
+      }
+
+      .fade-in.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container text-center">
+        <h1 class="fade-in">Keep Your Meetings on Track.</h1>
+        <p class="lead fade-in">Automate follow-ups, never miss an action item, and keep your team aligned.</p>
+        <div class="cta-btns fade-in">
+          <a href="./login/" class="btn btn-futuristic btn-lg me-3">Login</a>
+          <a href="./signup/" class="btn btn-outline-futuristic btn-lg">Sign Up</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-4 mb-4">
+            <div class="feature-card fade-in">
+              <i class="bi bi-calendar-check feature-icon"></i>
+              <h5>Automated Reminders</h5>
+              <p>Get email and WhatsApp reminders for upcoming and overdue meetings.</p>
+            </div>
+          </div>
+          <div class="col-md-4 mb-4">
+            <div class="feature-card fade-in">
+              <i class="bi bi-people feature-icon"></i>
+              <h5>Team Collaboration</h5>
+              <p>Assign action items and track progress for every meeting participant.</p>
+            </div>
+          </div>
+          <div class="col-md-4 mb-4">
+            <div class="feature-card fade-in">
+              <i class="bi bi-shield-lock feature-icon"></i>
+              <h5>Secure & Simple</h5>
+              <p>Easy to use, secure authentication, and works on any device.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center">
+      <div class="container">
+        <p class="mb-1">&copy; 2024 Folow. All rights reserved.</p>
+<p class="mb-1">Contact: <a href="mailto:support@folow.com">support@folow.com</a></p>
+        <p class="developer-credit">Developed by Ahmed Thameem</p>
+      </div>
+    </footer>
+
+    <script>
+      // Create floating particles
+      function createParticles() {
+        const particlesContainer = document.getElementById("particles");
+        const particleCount = 50;
+
+        for (let i = 0; i < particleCount; i++) {
+          const particle = document.createElement("div");
+          particle.className = "particle";
+          particle.style.left = Math.random() * 100 + "%";
+          particle.style.animationDelay = Math.random() * 6 + "s";
+          particle.style.animationDuration = Math.random() * 3 + 3 + "s";
+          particlesContainer.appendChild(particle);
+        }
+      }
+
+      // Scroll animations
+      function handleScrollAnimations() {
+        const elements = document.querySelectorAll(".fade-in");
+
+        elements.forEach((element) => {
+          const elementTop = element.getBoundingClientRect().top;
+          const elementVisible = 150;
+
+          if (elementTop < window.innerHeight - elementVisible) {
+            element.classList.add("visible");
+          }
+        });
+      }
+
+      // Initialize
+      document.addEventListener("DOMContentLoaded", function () {
+        createParticles();
+        handleScrollAnimations();
+
+        // Add scroll event listener
+        window.addEventListener("scroll", handleScrollAnimations);
+      });
+    </script>
+  </body>
+</html>
