@@ -16,6 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $participants = $_POST['participants']; // array of user ids
     $action_tasks = isset($_POST['action_task']) ? $_POST['action_task'] : [];
     $action_assignees = isset($_POST['action_assignee']) ? $_POST['action_assignee'] : [];
+    $action_assignee_emails = isset($_POST['action_assignee_email']) ? $_POST['action_assignee_email'] : [];
+    $action_due_dates = isset($_POST['action_due_date']) ? $_POST['action_due_date'] : [];
     $extra_categories = isset($_POST['extra_categories']) ? $_POST['extra_categories'] : [];
 
     // Fetch category type and admin_id
@@ -75,15 +77,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         $stmt->close();
-        // Add action items (assignee is free text) - only if action items exist
+        // Add action items with email and due date - only if action items exist
         if (!empty($action_tasks) && !empty($action_assignees)) {
-            $stmt = $conn->prepare('INSERT INTO action_items (meeting_id, task, assignee_user_id, assignee_name) VALUES (?, ?, NULL, ?)');
+            $stmt = $conn->prepare('INSERT INTO action_items (meeting_id, task, assignee_user_id, assignee_name, assignee_email, due_date) VALUES (?, ?, NULL, ?, ?, ?)');
             for ($i = 0; $i < count($action_tasks); $i++) {
                 $task = trim($action_tasks[$i]);
                 $assignee_name = trim($action_assignees[$i]);
-                // Only insert if both task and assignee are not empty
-                if (!empty($task) && !empty($assignee_name)) {
-                    $stmt->bind_param('iss', $meeting_id, $task, $assignee_name);
+                $assignee_email = trim($action_assignee_emails[$i] ?? '');
+                $due_date = $action_due_dates[$i] ?? '';
+                // Only insert if task, assignee, email, and due date are not empty
+                if (!empty($task) && !empty($assignee_name) && !empty($assignee_email) && !empty($due_date)) {
+                    $stmt->bind_param('issss', $meeting_id, $task, $assignee_name, $assignee_email, $due_date);
                     $stmt->execute();
                 }
             }

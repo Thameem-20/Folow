@@ -63,13 +63,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['complete_action_id'])
     exit();
 }
 // Fetch action items (assignee_name as free text)
-$stmt = $conn->prepare('SELECT id, task, assignee_name, status FROM action_items WHERE meeting_id = ?');
+$stmt = $conn->prepare('SELECT id, task, assignee_name, assignee_email, due_date, status FROM action_items WHERE meeting_id = ?');
 $stmt->bind_param('i', $meeting_id);
 $stmt->execute();
-$stmt->bind_result($ai_id, $ai_task, $ai_assignee_name, $ai_status);
+$stmt->bind_result($ai_id, $ai_task, $ai_assignee_name, $ai_assignee_email, $ai_due_date, $ai_status);
 $action_items = [];
 while ($stmt->fetch()) {
-    $action_items[] = ['id' => $ai_id, 'task' => $ai_task, 'assignee_name' => $ai_assignee_name, 'status' => $ai_status];
+    $action_items[] = ['id' => $ai_id, 'task' => $ai_task, 'assignee_name' => $ai_assignee_name, 'assignee_email' => $ai_assignee_email, 'due_date' => $ai_due_date, 'status' => $ai_status];
 }
 $stmt->close();
 
@@ -171,7 +171,7 @@ $stmt->close();
                 <div class="table-responsive">
                 <table class="table align-middle">
                     <thead>
-                        <tr><th>Task</th><th>Assignee</th><th>Status</th><th>Action</th></tr>
+                        <tr><th>Task</th><th>Assignee</th><th>Email</th><th>Due Date</th><th>Status</th><th>Actions</th></tr>
                     </thead>
                     <tbody>
                         <?php foreach ($action_items as $ai): ?>
@@ -183,6 +183,8 @@ $stmt->close();
                             <tr>
                                 <td><?php echo htmlspecialchars($ai['task']); ?></td>
                                 <td><span class="avatar"><?php echo $avatar; ?></span> <?php echo $assignee_display; ?></td>
+                                <td><?php echo htmlspecialchars($ai['assignee_email'] ?? ''); ?></td>
+                                <td><?php echo $ai['due_date'] ? date('M j, Y', strtotime($ai['due_date'])) : '-'; ?></td>
                                 <td>
                                     <?php if ($ai['status'] === 'Completed'): ?>
                                         <span class="text-success" title="Completed"><i class="bi bi-check-circle-fill"></i></span>
@@ -250,6 +252,15 @@ $stmt->close();
           <div class="mb-3">
             <label class="form-label">Assignee Name</label>
             <input type="text" class="form-control" name="assignee_name" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Assignee Email</label>
+            <input type="email" class="form-control" name="assignee_email" placeholder="email@example.com" required>
+            <small class="text-muted">Email reminders will be sent 1 day before the due date</small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Due Date</label>
+            <input type="date" class="form-control" name="due_date" required>
           </div>
           <div class="mb-3">
             <label class="form-label">Status</label>

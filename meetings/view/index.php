@@ -62,15 +62,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['complete_action_id'])
     header('Location: ./?id=' . $meeting_id);
     exit();
 }
-// Fetch action items (assignee_name as free text)
-$stmt = $conn->prepare('SELECT id, task, assignee_name, status FROM action_items WHERE meeting_id = ?');
-$stmt->bind_param('i', $meeting_id);
-$stmt->execute();
-$stmt->bind_result($ai_id, $ai_task, $ai_assignee_name, $ai_status);
-$action_items = [];
-while ($stmt->fetch()) {
-    $action_items[] = ['id' => $ai_id, 'task' => $ai_task, 'assignee_name' => $ai_assignee_name, 'status' => $ai_status];
-}
+    // Fetch action items (assignee_name as free text)
+    $stmt = $conn->prepare('SELECT id, task, assignee_name, assignee_email, due_date, status FROM action_items WHERE meeting_id = ?');
+    $stmt->bind_param('i', $meeting_id);
+    $stmt->execute();
+    $stmt->bind_result($ai_id, $ai_task, $ai_assignee_name, $ai_assignee_email, $ai_due_date, $ai_status);
+    $action_items = [];
+    while ($stmt->fetch()) {
+        $action_items[] = ['id' => $ai_id, 'task' => $ai_task, 'assignee_name' => $ai_assignee_name, 'assignee_email' => $ai_assignee_email, 'due_date' => $ai_due_date, 'status' => $ai_status];
+    }
 $stmt->close();
 
 // Fetch logs for this meeting
@@ -374,6 +374,68 @@ $stmt->close();
             border: 1.5px solid #00d4ff;
         }
 
+        /* Vertical Tabs Styling */
+        .nav-pills .nav-link {
+            color: #b0b0b0;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .nav-pills .nav-link:hover {
+            color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.2);
+        }
+
+        .nav-pills .nav-link.active {
+            color: #fff;
+            background: linear-gradient(45deg, #00d4ff, #0099cc);
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .nav-pills .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .tab-content {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-pane {
+            padding: 0;
+        }
+
+        .card-header {
+            background: rgba(0, 212, 255, 0.1);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 1rem 1rem 0 0 !important;
+        }
+
+        .participants-list .avatar {
+            width: 2rem;
+            height: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .log-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 212, 255, 0.1) !important;
+            transition: all 0.3s ease;
+        }
+
+        .log-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(0, 212, 255, 0.2) !important;
+        }
+
         .table {
             font-size: 0.97rem;
             color: #fff;
@@ -541,107 +603,203 @@ $stmt->close();
         </div>
     </div>
     <div class="main-content">
-        <div class="row g-4">
-            <div class="col-lg-5 meeting-details-col fade-in">
-                <div class="card p-4 mb-4">
-                    <div class="d-flex align-items-center mb-3">
-                        <i class="bi bi-calendar-event text-info me-2" style="font-size:1.3rem;"></i>
-                        <h3 class="fw-bold mb-0 flex-grow-1" style="font-size:1.15rem;">Meeting: <?php echo htmlspecialchars($title); ?></h3>
-                        <span class="badge badge-status <?php echo htmlspecialchars($status); ?> ms-2"><?php echo htmlspecialchars($status); ?></span>
-                        <a href="../../meetings/edit/?id=<?php echo $meeting_id; ?>" class="btn btn-outline-secondary btn-sm ms-2" title="Edit Meeting"><i class="bi bi-pencil"></i></a>
-                    </div>
-                    <?php if ($creator_name): ?>
-                        <div class="text-muted small ms-4 mb-2">Created by <?php echo htmlspecialchars($creator_name); ?></div>
-                    <?php endif; ?>
-                    <?php if ($meeting_no): ?>
-                        <div class="text-muted small ms-4 mb-1">Meeting No: <?php echo htmlspecialchars($meeting_no); ?><?php if ($location) echo ' | Location: ' . htmlspecialchars($location); ?></div>
-                    <?php endif; ?>
-                    <div class="d-flex align-items-center ms-4 mb-2" style="gap:1.5rem;">
-                        <span class="text-muted small"><i class="bi bi-calendar-plus me-1"></i>Created: <?php echo date('Y-m-d H:i', strtotime($created_at)); ?></span>
-                    </div>
-                    <div class="mb-3"><i class="bi bi-clock me-1"></i> <strong>Due Date:</strong> <?php echo htmlspecialchars($due_date); ?></div>
-                    <div class="mb-4">
-                        <div class="meeting-section-title"><i class="bi bi-people me-1"></i>Members</div>
-                        <ul class="list-unstyled mb-0">
-                            <?php foreach ($members as $m): ?>
-                                <li class="mb-1"><span class="avatar"><?php echo strtoupper(substr($m['name'], 0, 1)); ?></span> <?php echo htmlspecialchars($m['name']); ?></li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </div>
-                    <a href="../../category/?id=<?php echo $category_id; ?>" class="btn btn-outline-secondary mt-3"><i class="bi bi-arrow-left"></i> Back to Meetings</a>
-                </div>
-            </div>
-            <div class="col-lg-7 action-items-col fade-in">
-                <div class="card p-4 mb-4">
-                    <div class="meeting-section-title d-flex align-items-center justify-content-between">
-                        <span><i class="bi bi-list-check me-1"></i>Action Items</span>
-                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addActionItemModal"><i class="bi bi-plus-circle me-1"></i>Add Action Item</button>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table align-middle">
-                            <thead>
-                                <tr>
-                                    <th>Task</th>
-                                    <th>Assignee</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($action_items as $ai): ?>
-                                    <?php
-                                    $assignee = $ai['assignee_name'] ?? '';
-                                    $assignee_display = $assignee ? htmlspecialchars($assignee) : '<span class="text-muted">Unassigned</span>';
-                                    $avatar = $assignee ? strtoupper(substr($assignee, 0, 1)) : '?';
-                                    ?>
-                                    <tr>
-                                        <td><?php echo htmlspecialchars($ai['task']); ?></td>
-                                        <td><span class="avatar"><?php echo $avatar; ?></span> <?php echo $assignee_display; ?></td>
-                                        <td>
-                                            <?php if ($ai['status'] === 'Completed'): ?>
-                                                <span class="text-success" title="Completed"><i class="bi bi-check-circle-fill"></i></span>
-                                            <?php elseif ($is_meeting_member): ?>
-                                                <form method="post" style="display:inline;">
-                                                    <input type="hidden" name="complete_action_id" value="<?php echo $ai['id']; ?>">
-                                                    <button type="submit" class="btn btn-outline-success btn-sm" title="Mark as Completed"><i class="bi bi-square"></i></button>
-                                                </form>
-                                            <?php else: ?>
-                                                <span class="text-muted"><i class="bi bi-square"></i></span>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td class="d-flex gap-2">
-                                            <a href="./edit_action_item/?id=<?php echo $ai['id']; ?>&meeting_id=<?php echo $meeting_id; ?>" class="btn btn-outline-secondary btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
-                                            <form method="post" action="./delete_action_item/" style="display:inline;">
-                                                <input type="hidden" name="action_item_id" value="<?php echo $ai['id']; ?>">
-                                                <input type="hidden" name="meeting_id" value="<?php echo $meeting_id; ?>">
-                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete" onclick="return confirm('Are you sure you want to delete this action item?');"><i class="bi bi-trash"></i></button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
+        <!-- Meeting Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card p-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-calendar-event text-info me-3" style="font-size:1.5rem;"></i>
+                            <div>
+                                <h3 class="fw-bold mb-1" style="font-size:1.3rem;"><?php echo htmlspecialchars($title); ?></h3>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="badge badge-status <?php echo htmlspecialchars($status); ?>"><?php echo htmlspecialchars($status); ?></span>
+                                    <?php if ($meeting_no): ?>
+                                        <span class="text-muted small"><?php echo htmlspecialchars($meeting_no); ?></span>
+                                    <?php endif; ?>
+                                    <?php if ($location): ?>
+                                        <span class="text-muted small"><i class="bi bi-geo-alt me-1"></i><?php echo htmlspecialchars($location); ?></span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <a href="../../category/?id=<?php echo $category_id; ?>" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+                            <a href="../../meetings/edit/?id=<?php echo $meeting_id; ?>" class="btn btn-outline-secondary btn-sm" title="Edit Meeting"><i class="bi bi-pencil"></i></a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="row justify-content-center">
-            <div class="col-lg-12 fade-in">
-                <div class="card p-4 mb-4">
-                    <h5 class="mb-3" style="font-size:1.02rem;"><i class="bi bi-clock-history me-1"></i>Logs</h5>
-                    <?php if ($logs): ?>
-                        <ul class="logs-list">
-                            <?php foreach ($logs as $log): ?>
-                                <li>
-                                    <b style="color:#00d4ff;"><?php echo htmlspecialchars($log['user']); ?></b> <?php echo htmlspecialchars($log['action']); ?>
-                                    <?php if ($log['details']) echo ' - <span style=\'color:#fff;\'>' . htmlspecialchars($log['details']) . '</span>'; ?>
-                                    <span class="float-end"><?php echo date('Y-m-d H:i', strtotime($log['created_at'])); ?></span>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    <?php else: ?>
-                        <div class="text-muted small">No logs yet.</div>
-                    <?php endif; ?>
+
+        <!-- Vertical Tabs -->
+        <div class="row">
+            <div class="col-lg-3">
+                <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                    <button class="nav-link active" id="v-pills-details-tab" data-bs-toggle="pill" data-bs-target="#v-pills-details" type="button" role="tab" aria-controls="v-pills-details" aria-selected="true">
+                        <i class="bi bi-info-circle me-2"></i>Meeting Details
+                    </button>
+                    <button class="nav-link" id="v-pills-action-items-tab" data-bs-toggle="pill" data-bs-target="#v-pills-action-items" type="button" role="tab" aria-controls="v-pills-action-items" aria-selected="false">
+                        <i class="bi bi-list-check me-2"></i>Action Items
+                        <?php if (count($action_items) > 0): ?>
+                            <span class="badge bg-primary ms-2"><?php echo count($action_items); ?></span>
+                        <?php endif; ?>
+                    </button>
+                    <button class="nav-link" id="v-pills-logs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-logs" type="button" role="tab" aria-controls="v-pills-logs" aria-selected="false">
+                        <i class="bi bi-clock-history me-2"></i>Activity Logs
+                        <?php if (count($logs) > 0): ?>
+                            <span class="badge bg-secondary ms-2"><?php echo count($logs); ?></span>
+                        <?php endif; ?>
+                    </button>
+                </div>
+            </div>
+            <div class="col-lg-9">
+                <div class="tab-content" id="v-pills-tabContent">
+                    <!-- Meeting Details Tab -->
+                    <div class="tab-pane fade show active" id="v-pills-details" role="tabpanel" aria-labelledby="v-pills-details-tab">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h5 class="card-title mb-3"><i class="bi bi-calendar-event me-2"></i>Meeting Information</h5>
+                                        <div class="mb-3">
+                                            <strong>Due Date:</strong><br>
+                                            <span class="text-muted"><?php echo htmlspecialchars($due_date); ?></span>
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>Created:</strong><br>
+                                            <span class="text-muted"><?php echo date('M j, Y \a\t g:i A', strtotime($created_at)); ?></span>
+                                        </div>
+                                        <?php if ($creator_name): ?>
+                                        <div class="mb-3">
+                                            <strong>Created by:</strong><br>
+                                            <span class="text-muted"><?php echo htmlspecialchars($creator_name); ?></span>
+                                        </div>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h5 class="card-title mb-3"><i class="bi bi-people me-2"></i>Participants</h5>
+                                        <div class="participants-list">
+                                            <?php foreach ($members as $m): ?>
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <span class="avatar me-2"><?php echo strtoupper(substr($m['name'], 0, 1)); ?></span>
+                                                    <span><?php echo htmlspecialchars($m['name']); ?></span>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Action Items Tab -->
+                    <div class="tab-pane fade" id="v-pills-action-items" role="tabpanel" aria-labelledby="v-pills-action-items-tab">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0"><i class="bi bi-list-check me-2"></i>Action Items</h5>
+                                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addActionItemModal">
+                                    <i class="bi bi-plus-circle me-1"></i>Add Action Item
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <?php if (empty($action_items)): ?>
+                                    <div class="text-center py-4">
+                                        <i class="bi bi-list-check text-muted" style="font-size: 3rem;"></i>
+                                        <p class="text-muted mt-2">No action items yet.</p>
+                                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addActionItemModal">
+                                            <i class="bi bi-plus-circle me-1"></i>Add Your First Action Item
+                                        </button>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="table-responsive">
+                                        <table class="table align-middle">
+                                            <thead>
+                                                <tr>
+                                                    <th>Task</th>
+                                                    <th>Assignee</th>
+                                                    <th>Email</th>
+                                                    <th>Due Date</th>
+                                                    <th>Status</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <?php foreach ($action_items as $ai): ?>
+                                                    <?php
+                                                    $assignee = $ai['assignee_name'] ?? '';
+                                                    $assignee_display = $assignee ? htmlspecialchars($assignee) : '<span class="text-muted">Unassigned</span>';
+                                                    $avatar = $assignee ? strtoupper(substr($assignee, 0, 1)) : '?';
+                                                    ?>
+                                                    <tr>
+                                                        <td><?php echo htmlspecialchars($ai['task']); ?></td>
+                                                        <td><span class="avatar"><?php echo $avatar; ?></span> <?php echo $assignee_display; ?></td>
+                                                        <td><?php echo htmlspecialchars($ai['assignee_email'] ?? ''); ?></td>
+                                                        <td><?php echo $ai['due_date'] ? date('M j, Y', strtotime($ai['due_date'])) : '-'; ?></td>
+                                                        <td>
+                                                            <?php if ($ai['status'] === 'Completed'): ?>
+                                                                <span class="text-success" title="Completed"><i class="bi bi-check-circle-fill"></i></span>
+                                                            <?php elseif ($is_meeting_member): ?>
+                                                                <form method="post" style="display:inline;">
+                                                                    <input type="hidden" name="complete_action_id" value="<?php echo $ai['id']; ?>">
+                                                                    <button type="submit" class="btn btn-outline-success btn-sm" title="Mark as Completed"><i class="bi bi-square"></i></button>
+                                                                </form>
+                                                            <?php else: ?>
+                                                                <span class="text-muted"><i class="bi bi-square"></i></span>
+                                                            <?php endif; ?>
+                                                        </td>
+                                                        <td class="d-flex gap-2">
+                                                            <a href="./edit_action_item/?id=<?php echo $ai['id']; ?>&meeting_id=<?php echo $meeting_id; ?>" class="btn btn-outline-secondary btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                                            <form method="post" action="./delete_action_item/" style="display:inline;">
+                                                                <input type="hidden" name="action_item_id" value="<?php echo $ai['id']; ?>">
+                                                                <input type="hidden" name="meeting_id" value="<?php echo $meeting_id; ?>">
+                                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete" onclick="return confirm('Are you sure you want to delete this action item?');"><i class="bi bi-trash"></i></button>
+                                                            </form>
+                                                        </td>
+                                                    </tr>
+                                                <?php endforeach; ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Logs Tab -->
+                    <div class="tab-pane fade" id="v-pills-logs" role="tabpanel" aria-labelledby="v-pills-logs-tab">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0"><i class="bi bi-clock-history me-2"></i>Activity Logs</h5>
+                            </div>
+                            <div class="card-body">
+                                <?php if (empty($logs)): ?>
+                                    <div class="text-center py-4">
+                                        <i class="bi bi-clock-history text-muted" style="font-size: 3rem;"></i>
+                                        <p class="text-muted mt-2">No activity logs yet.</p>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="logs-list">
+                                        <?php foreach ($logs as $log): ?>
+                                            <div class="log-item d-flex align-items-start mb-3 p-3 border rounded">
+                                                <div class="flex-grow-1">
+                                                    <div class="d-flex align-items-center mb-1">
+                                                        <b style="color:#00d4ff;"><?php echo htmlspecialchars($log['user']); ?></b>
+                                                        <span class="text-muted ms-2"><?php echo htmlspecialchars($log['action']); ?></span>
+                                                    </div>
+                                                    <?php if ($log['details']): ?>
+                                                        <div class="text-muted small"><?php echo htmlspecialchars($log['details']); ?></div>
+                                                    <?php endif; ?>
+                                                </div>
+                                                <div class="text-muted small ms-3">
+                                                    <?php echo date('M j, g:i A', strtotime($log['created_at'])); ?>
+                                                </div>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -664,6 +822,15 @@ $stmt->close();
                         <div class="mb-3">
                             <label class="form-label">Assignee Name</label>
                             <input type="text" class="form-control" name="assignee_name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Assignee Email</label>
+                            <input type="email" class="form-control" name="assignee_email" placeholder="email@example.com" required>
+                            <small class="text-muted">Email reminders will be sent 1 day before the due date</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Due Date</label>
+                            <input type="date" class="form-control" name="due_date" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Status</label>

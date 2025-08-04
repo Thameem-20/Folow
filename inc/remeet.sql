@@ -57,6 +57,12 @@ ADD COLUMN assignee_name VARCHAR(255) DEFAULT NULL AFTER assignee_user_id;
 ALTER TABLE action_items
 MODIFY COLUMN assignee_user_id INT NULL;
 
+ALTER TABLE action_items
+ADD COLUMN assignee_email VARCHAR(255) DEFAULT NULL AFTER assignee_name;
+
+ALTER TABLE action_items
+ADD COLUMN due_date DATE DEFAULT NULL AFTER assignee_email;
+
 
 CREATE TABLE meeting_logs (
     id INT AUTO_INCREMENT PRIMARY KEY,

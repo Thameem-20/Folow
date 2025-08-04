@@ -7,10 +7,10 @@ $action_item_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 $meeting_id = isset($_GET['meeting_id']) ? intval($_GET['meeting_id']) : 0;
 
 // Fetch action item
-$stmt = $conn->prepare('SELECT task, assignee_name, status FROM action_items WHERE id = ?');
+$stmt = $conn->prepare('SELECT task, assignee_name, assignee_email, due_date, status FROM action_items WHERE id = ?');
 $stmt->bind_param('i', $action_item_id);
 $stmt->execute();
-$stmt->bind_result($task, $assignee_name, $status);
+$stmt->bind_result($task, $assignee_name, $assignee_email, $due_date, $status);
 $stmt->fetch();
 $stmt->close();
 
@@ -18,17 +18,20 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $task = trim($_POST['task']);
     $assignee_name = trim($_POST['assignee_name']);
+    $assignee_email = trim($_POST['assignee_email']);
+    $due_date = $_POST['due_date'];
     $status = $_POST['status'];
-    if (!$task || !$assignee_name || !$status) {
+    
+    if (!$task || !$assignee_name || !$assignee_email || !$due_date || !$status) {
         $errors[] = 'All fields are required.';
     } else {
-        $stmt = $conn->prepare('UPDATE action_items SET task = ?, assignee_name = ?, status = ? WHERE id = ?');
-        $stmt->bind_param('sssi', $task, $assignee_name, $status, $action_item_id);
+        $stmt = $conn->prepare('UPDATE action_items SET task = ?, assignee_name = ?, assignee_email = ?, due_date = ?, status = ? WHERE id = ?');
+        $stmt->bind_param('sssssi', $task, $assignee_name, $assignee_email, $due_date, $status, $action_item_id);
         if ($stmt->execute()) {
             // Log the edit
             $log_stmt = $conn->prepare('INSERT INTO meeting_logs (meeting_id, user_id, action, details) VALUES (?, ?, ?, ?)');
             $log_action = 'Edited Action Item';
-            $log_details = 'Task: ' . $task . ', Assignee: ' . $assignee_name . ', Status: ' . $status;
+            $log_details = 'Task: ' . $task . ', Assignee: ' . $assignee_name . ' (' . $assignee_email . '), Due Date: ' . $due_date . ', Status: ' . $status;
             $log_stmt->bind_param('iiss', $meeting_id, $_SESSION['user_id'], $log_action, $log_details);
             $log_stmt->execute();
             $log_stmt->close();
@@ -381,6 +384,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="form-floating">
                     <input type="text" class="form-control" id="assignee_name" name="assignee_name" placeholder="Assignee Name" value="<?php echo htmlspecialchars($assignee_name); ?>" required>
                     <label for="assignee_name">Assignee Name</label>
+                </div>
+                <div class="form-floating">
+                    <input type="email" class="form-control" id="assignee_email" name="assignee_email" placeholder="Assignee Email" value="<?php echo htmlspecialchars($assignee_email); ?>" required>
+                    <label for="assignee_email">Assignee Email</label>
+                </div>
+                <div class="form-floating">
+                    <input type="date" class="form-control" id="due_date" name="due_date" value="<?php echo htmlspecialchars($due_date); ?>" required>
+                    <label for="due_date">Due Date</label>
                 </div>
                 <div class="form-floating">
                     <select class="form-select" id="status" name="status" required>

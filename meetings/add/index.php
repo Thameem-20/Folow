@@ -426,14 +426,20 @@ $stmt->close();
             const row = document.createElement('div');
             row.className = 'row g-2 mb-2';
             row.innerHTML = `
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <input type="text" class="form-control" name="action_task[]" placeholder="Action Item" required>
                 </div>
-                <div class="col-md-5">
-                    <input type="text" class="form-control" name="action_assignee[]" placeholder="Assignee Name (anyone)" required>
+                <div class="col-md-3">
+                    <input type="text" class="form-control" name="action_assignee[]" placeholder="Assignee Name" required>
                 </div>
-                <div class="col-md-1">
-                    <button type="button" class="btn btn-danger" onclick="this.parentNode.parentNode.remove()"><i class="bi bi-x"></i></button>
+                <div class="col-md-3">
+                    <input type="email" class="form-control" name="action_assignee_email[]" placeholder="Assignee Email" required>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" class="form-control" name="action_due_date[]" required>
+                </div>
+                <div class="col-md-12 mt-2">
+                    <button type="button" class="btn btn-danger btn-sm" onclick="this.parentNode.parentNode.remove()"><i class="bi bi-x"></i> Remove</button>
                 </div>
             `;
             container.appendChild(row);
