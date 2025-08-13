@@ -625,6 +625,7 @@ $stmt->close();
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <a href="../../category/?id=<?php echo $category_id; ?>" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+                            <a href="../document/?meeting_id=<?php echo $meeting_id; ?>" class="btn btn-primary btn-sm"><i class="bi bi-file-earmark-plus me-1"></i>Add Document</a>
                             <a href="../../meetings/edit/?id=<?php echo $meeting_id; ?>" class="btn btn-outline-secondary btn-sm" title="Edit Meeting"><i class="bi bi-pencil"></i></a>
                         </div>
                     </div>

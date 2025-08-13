@@ -89,3 +89,32 @@ CREATE TABLE meeting_categories (
     FOREIGN KEY (meeting_id) REFERENCES meetings(id) ON DELETE CASCADE,
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
 );
+
+-- Create documents table for meeting minutes
+CREATE TABLE documents (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    meeting_id INT NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    file_path VARCHAR(500) NOT NULL,
+    original_filename VARCHAR(255) NOT NULL,
+    uploaded_by INT NOT NULL,
+    upload_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('pending', 'signed', 'completed') DEFAULT 'pending',
+    signing_link VARCHAR(255) UNIQUE,
+    FOREIGN KEY (meeting_id) REFERENCES meetings(id) ON DELETE CASCADE,
+    FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Create document_signature_fields table for signature field positions (simplified)
+CREATE TABLE document_signature_fields (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    document_id INT NOT NULL,
+    page_number INT NOT NULL DEFAULT 1,
+    x_position FLOAT NOT NULL,
+    y_position FLOAT NOT NULL,
+    width FLOAT NOT NULL DEFAULT 100,
+    height FLOAT NOT NULL DEFAULT 50,
+    field_name VARCHAR(255) NOT NULL COMMENT 'Person name for this signature field',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE
+);
